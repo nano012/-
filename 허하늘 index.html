@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>허하늘 이름 글자 탐험대 (3라운드 난이도 확장판)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #FFFDF5;
+      --primary: #FF8A3D;
+      --primary-hover: #F27424;
+      --secondary: #4ECDC4;
+      --accent: #FFE66D;
+      --text-dark: #2C3E50;
+      --text-muted: #7F8C8D;
+      --card-bg: #FFFFFF;
+      --success: #2ECC71;
+      --error: #E74C3C;
+      --border-radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .jua-font {
+      font-family: 'Jua', sans-serif;
+      font-weight: normal;
+    }
+
+    /* 상단 헤더 */
+    header {
+      width: 100%;
+      background-color: var(--accent);
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      color: #D35400;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      color: #5D4037;
+      font-weight: 700;
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      width: 94%;
+      max-width: 820px;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: clamp(18px, 4vw, 32px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    /* 단계 표시 바 */
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      padding: 7px 14px;
+      border-radius: 30px;
+      background: #ECF0F1;
+      color: var(--text-muted);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .step-badge.active {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(255, 138, 61, 0.3);
+    }
+
+    .step-badge.done {
+      background: var(--secondary);
+      color: white;
+    }
+
+    /* 0단계: 이름 글자 선택 */
+    .name-cards {
+      display: flex;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 24px);
+      margin: 24px 0;
+      flex-wrap: wrap;
+    }
+
+    .name-card {
+      width: clamp(105px, 27vw, 150px);
+      height: clamp(135px, 32vw, 175px);
+      background: #FFF9E6;
+      border: 4px solid #FFD166;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+      padding: 10px;
+    }
+
+    .name-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(255, 209, 102, 0.45);
+      border-color: var(--primary);
+    }
+
+    .name-card.mastered {
+      background: #E8F8F5;
+      border-color: var(--success);
+    }
+
+    .name-card .char {
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(3rem, 8vw, 4.2rem);
+      line-height: 1.1;
+      color: #D35400;
+    }
+
+    .name-card.mastered .char {
+      color: #117A65;
+    }
+
+    .name-card .round-count {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 700;
+      background: #FFEAA7;
+      color: #6D4C41;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .name-card .round-count.completed {
+      background: var(--success);
+      color: white;
+    }
+
+    /* 상단 안내 및 라운드/난이도 표시 */
+    .round-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .round-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-pill {
+      background: #FFF3CD;
+      color: #856404;
+      border: 2px solid #FFE69C;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+    }
+
+    .level-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.95rem;
+      color: white;
+    }
+
+    .level-1 { background: #2ECC71; }
+    .level-2 { background: #F39C12; }
+    .level-3 { background: #E74C3C; }
+
+    .instruction-box {
+      background: #E8F8F5;
+      border-left: 6px solid var(--secondary);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: clamp(1.05rem, 2.8vw, 1.25rem);
+      font-weight: 700;
+      color: #117A65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .highlight-char {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 2px 12px;
+      border-radius: 10px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.4rem;
+    }
+
+    /* 1단계: 단어 구별하기 그리드 (라운드별 6~8개 카드) */
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 520px) {
+      .word-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .word-card {
+      background: #F8F9FA;
+      border: 3px solid #DEE2E6;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .word-card:hover {
+      border-color: var(--primary);
+      background: #FFFDF9;
+    }
+
+    .word-card.correct {
+      background: #E8F8F5;
+      border-color: var(--success);
+      box-shadow: 0 4px 12px rgba(46, 204, 113, 0.2);
+    }
+
+    .word-card.wrong {
+      background: #FDEDEC;
+      border-color: var(--error);
+      animation: shake 0.4s ease;
+    }
+
+    .word-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .word-emoji {
+      font-size: 2.2rem;
+    }
+
+    .word-text {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.7rem;
+      color: var(--text-dark);
+    }
+
+    .tts-btn {
+      background: #FFF;
+      border: 2px solid #CED4DA;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .tts-btn:hover {
+      background: #FFE66D;
+      border-color: #F39C12;
+    }
+
+    /* 2단계: 단어 속 한 음절 터치하기 */
+    .syllable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .syllable-row {
+      background: #F8F9FA;
+      padding: 14px 18px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 2px solid #E9ECEF;
+    }
+
+    .syllable-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .syllable-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .syl-btn {
+      width: 54px;
+      height: 54px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.9rem;
+      border-radius: 14px;
+      border: 3px solid #BDC3C7;
+      background: white;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .syl-btn:hover {
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .syl-btn.found {
+      background: var(--primary);
+      border-color: #D35400;
+      color: white;
+      transform: scale(1.08);
+    }
+
+    .syl-btn.wrong {
+      background: #FADBD8;
+      border-color: var(--error);
+      animation: shake 0.3s;
+    }
+
+    /* 3단계: 단어 전체 그림자 속에서 같은 글자만 찾아 따라 쓰기 */
+    .writing-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .word-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .word-tab {
+      background: #F1F3F5;
+      border: 3px solid #DEE2E6;
+      padding: 8px 16px;
+      border-radius: 18px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.35rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .word-tab.active {
+      background: #FFF3CD;
+      border-color: var(--primary);
+      color: #2C3E50;
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(255, 138, 61, 0.2);
+    }
+
+    .word-tab.done {
+      background: #E8F8F5;
+      border-color: var(--success);
+      color: #117A65;
+    }
+
+    .current-word-banner {
+      background: #FFF9E6;
+      border: 2px dashed #F39C12;
+      padding: 10px 22px;
+      border-radius: 16px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.5rem;
+      color: #2C3E50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      height: 230px;
+      border: 5px solid var(--secondary);
+      border-radius: 24px;
+      background: #FFFFFF;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 520px) {
+      .canvas-wrapper {
+        height: 190px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .color-palette {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .color-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .color-dot.active {
+      transform: scale(1.25);
+      border-color: #2C3E50;
+    }
+
+    /* 공통 버튼 스타일 */
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.2rem;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 0 #D35400;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: #95A5A6;
+      color: white;
+      box-shadow: 0 4px 0 #7F8C8D;
+    }
+
+    .btn-secondary:hover {
+      background: #7F8C8D;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 4px 0 #27AE60;
+    }
+
+    .btn-accent {
+      background: #F39C12;
+      color: white;
+      box-shadow: 0 4px 0 #D68910;
+    }
+
+    /* 알림 메시지 박스 */
+    .toast-msg {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(44, 62, 80, 0.95);
+      color: white;
+      padding: 14px 26px;
+      border-radius: 30px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    /* 완료 배지 화면 */
+    .sticker-board {
+      background: #FFF9E6;
+      border: 3px dashed #F39C12;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .stickers {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sticker-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      color: #5D4037;
+    }
+
+    .sticker-stars {
+      font-size: 1.9rem;
+      min-height: 36px;
+      letter-spacing: 2px;
+    }
+
+    .final-trophy-box {
+      background: linear-gradient(135deg, #FFF9E6 0%, #FFEAA7 100%);
+      border: 4px solid #F39C12;
+      border-radius: 22px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌟 허하늘의 이름 글자 탐험대 🌟</h1>
+    <p>1~3라운드 단계별 낱말 탐험을 통해 내 이름 글자를 완성해요!</p>
+  </header>
+
+  <main class="container">
+    <!-- 단계 표시 -->
+    <div class="step-indicator">
+      <div class="step-badge active" id="badge-0">이름 선택</div>
+      <div class="step-badge" id="badge-1">1. 낱말 고르기</div>
+      <div class="step-badge" id="badge-2">2. 같은 음절 찾기</div>
+      <div class="step-badge" id="badge-3">3. 같은 글자 찾아 쓰기</div>
+    </div>
+
+    <!-- 화면 0: 이름 글자 선택 -->
+    <section id="step-0">
+      <h2 style="font-size: 1.6rem; margin-bottom: 8px;">탐험할 내 이름 글자를 눌러주세요!</h2>
+      <p style="color: var(--text-muted); margin-bottom: 18px;">글자마다 1라운드(기초) → 2라운드(심화) → 3라운드(응용)까지 도전할 수 있어요.</p>
+      
+      <div class="name-cards">
+        <div class="name-card" id="card-허" onclick="startCharRound('허')">
+          <span class="char">허</span>
+          <span class="round-count" id="badge-count-허">0 / 3 라운드</span>
+        </div>
+        <div class="name-card" id="card-하" onclick="startCharRound('하')">
+          <span class="char">하</span>
+          <span class="round-count" id="badge-count-하">0 / 3 라운드</span>
+        </div>
+        <div class="name-card" id="card-늘" onclick="startCharRound('늘')">
+          <span class="char">늘</span>
+          <span class="round-count" id="badge-count-늘">0 / 3 라운드</span>
+        </div>
+      </div>
+
+      <div class="sticker-board">
+        <div class="jua-font" style="font-size: 1.3rem; color: #D35400;">🏆 허하늘의 3단계 칭찬 별판 🏆</div>
+        <div class="stickers">
+          <div class="sticker-item">
+            <span>'허' 별 (3개)</span>
+            <div class="sticker-stars" id="stars-허">☆☆☆</div>
+          </div>
+          <div class="sticker-item">
+            <span>'하' 별 (3개)</span>
+            <div class="sticker-stars" id="stars-하">☆☆☆</div>
+          </div>
+          <div class="sticker-item">
+            <span>'늘' 별 (3개)</span>
+            <div class="sticker-stars" id="stars-늘">☆☆☆</div>
+          </div>
+        </div>
+
+        <div id="grand-champion-banner" class="final-trophy-box hidden">
+          <div class="jua-font" style="font-size: 1.6rem; color: #D35400;">👑 축하합니다! 허·하·늘 9개 별 모두 완성! 👑</div>
+          <p style="margin: 8px 0 14px; font-weight: 700; color: #5D4037;">내 이름의 모든 글자와 낱말을 완벽하게 마스터했어요!</p>
+          <button class="btn btn-secondary" onclick="resetAllProgress()">🔄 처음부터 다시 도전하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 화면 1: 같은 글자가 들어간 단어 구별하기 -->
+    <section id="step-1" class="hidden">
+      <div class="round-header">
+        <div class="round-pill-group">
+          <span class="round-pill" id="round-label-1">제 1 라운드</span>
+          <span class="level-badge level-1" id="level-badge-1">기초 단계</span>
+        </div>
+        <span style="font-weight: 700; color: #E67E22;" id="progress-label-1">찾은 낱말: 0 / 3개</span>
+      </div>
+
+      <div class="instruction-box">
+        <span>내 이름 글자</span>
+        <span class="highlight-char" id="target-char-1">허</span>
+        <span>이(가) 들어간 낱말 3개를 모두 찾아 눌러보세요!</span>
+      </div>
+
+      <div class="word-grid" id="word-grid">
+        <!-- JS로 라운드별 6~8개 카드 동적 생성 -->
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goHome()">🏠 이름 선택으로</button>
+        <button class="btn btn-primary hidden" id="btn-to-step2" onclick="goToStep2()">같은 음절 찾기 ➡️</button>
+      </div>
+    </section>
+
+    <!-- 화면 2: 찾은 단어 속에서 이름 글자(음절) 콕 집어내기 -->
+    <section id="step-2" class="hidden">
+      <div class="round-header">
+        <div class="round-pill-group">
+          <span class="round-pill" id="round-label-2">제 1 라운드</span>
+          <span class="level-badge level-1" id="level-badge-2">기초 단계</span>
+        </div>
+        <span style="font-weight: 700; color: #16A085;" id="progress-label-2">찾은 음절: 0 / 3개</span>
+      </div>
+
+      <div class="instruction-box">
+        <span>찾은 낱말 속에서</span>
+        <span class="highlight-char" id="target-char-2">허</span>
+        <span>음절을 찾아 콕! 눌러보세요.</span>
+      </div>
+
+      <div class="syllable-list" id="syllable-list">
+        <!-- JS로 동적 생성 -->
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goHome()">🏠 이름 선택으로</button>
+        <button class="btn btn-primary hidden" id="btn-to-step3" onclick="goToStep3()">같은 글자 찾아 쓰기 ✏️</button>
+      </div>
+    </section>
+
+    <!-- 화면 3: 낱말 전체 그림자 속에서 같은 글자만 찾아 따라 쓰기 -->
+    <section id="step-3" class="hidden">
+      <div class="round-header">
+        <div class="round-pill-group">
+          <span class="round-pill" id="round-label-3">제 1 라운드</span>
+          <span class="level-badge level-1" id="level-badge-3">기초 단계</span>
+        </div>
+        <span style="font-weight: 700; color: #8E44AD;" id="write-progress-label">쓰기 완료: 0 / 3개</span>
+      </div>
+
+      <div class="instruction-box">
+        <span>아래 그림자 낱말 전체에서 내 이름 글자</span>
+        <span class="highlight-char" id="target-char-3">허</span>
+        <span>만 찾아 따라 써보아요!</span>
+      </div>
+
+      <div class="writing-area">
+        <div class="word-tabs" id="word-tabs">
+          <!-- JS로 동적 생성 -->
+        </div>
+
+        <div class="current-word-banner" id="current-word-banner">
+          <!-- 현재 연습 중인 단어 안내 -->
+        </div>
+
+        <div class="color-palette">
+          <div class="color-dot active" style="background: #2C3E50;" onclick="setPenColor('#2C3E50', this)" title="검정색"></div>
+          <div class="color-dot" style="background: #E74C3C;" onclick="setPenColor('#E74C3C', this)" title="빨간색"></div>
+          <div class="color-dot" style="background: #2980B9;" onclick="setPenColor('#2980B9', this)" title="파란색"></div>
+          <div class="color-dot" style="background: #27AE60;" onclick="setPenColor('#27AE60', this)" title="초록색"></div>
+          <div class="color-dot" style="background: #8E44AD;" onclick="setPenColor('#8E44AD', this)" title="보라색"></div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="traceCanvas"></canvas>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="clearCanvas()">🧹 지우고 다시 쓰기</button>
+          <button class="btn btn-accent" id="btn-save-word-write" onclick="saveCurrentWordWriting()">✅ 이 낱말 쓰기 완료</button>
+          <button class="btn btn-success hidden" id="btn-finish-round" onclick="finishRound()">🎉 라운드 완료! 별 받기</button>
+        </div>
+
+        <!-- 라운드 완료 후 다음 액션 버튼 -->
+        <div class="btn-group hidden" id="next-round-actions">
+          <button class="btn btn-primary" id="btn-next-round" onclick="startNextRoundSameChar()">🔥 다음 라운드 도전하기 ➡️</button>
+          <button class="btn btn-secondary" onclick="goHome()">🏠 이름 선택으로 돌아가기</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast-msg">메시지</div>
+
+  <script>
+    // 1~3라운드 단계별 난이도 설계 데이터 (허허, 혁띠, 헐렁하다, 하얀색 제외 반영)
+    const curriculumRounds = {
+      '허': {
+        1: {
+          levelName: '1단계: 기초',
+          levelClass: 'level-1',
+          matches: [
+            { word: '허리', emoji: '🧘' },
+            { word: '허브', emoji: '🌿' },
+            { word: '허락', emoji: '🙆' }
+          ],
+          distractors: [
+            { word: '해바라기', emoji: '🌻' },
+            { word: '파도', emoji: '🌊' },
+            { word: '나비', emoji: '🦋' }
+          ]
+        },
+        2: {
+          levelName: '2단계: 심화',
+          levelClass: 'level-2',
+          matches: [
+            { word: '허수아비', emoji: '🌾' },
+            { word: '허리띠', emoji: '🎗️' },
+            { word: '허벅지', emoji: '🦵' }
+          ],
+          distractors: [
+            { word: '호빵', emoji: '🥟' },
+            { word: '호랑이', emoji: '🐯' },
+            { word: '호수', emoji: '🏞️' },
+            { word: '후추', emoji: '🧂' }
+          ]
+        },
+        3: {
+          levelName: '3단계: 응용',
+          levelClass: 'level-3',
+          matches: [
+            { word: '허수아비', emoji: '🌾' },
+            { word: '허리띠', emoji: '🎗️' },
+            { word: '허벅지', emoji: '🦵' }
+          ],
+          distractors: [
+            { word: '혀', emoji: '👅' },
+            { word: '형', emoji: '👦' },
+            { word: '호두', emoji: '🌰' },
+            { word: '해바라기', emoji: '🌻' },
+            { word: '호랑이', emoji: '🐯' }
+          ]
+        }
+      },
+      '하': {
+        1: {
+          levelName: '1단계: 기초',
+          levelClass: 'level-1',
+          matches: [
+            { word: '하마', emoji: '🦛' },
+            { word: '하품', emoji: '🥱' },
+            { word: '하늘', emoji: '☁️' }
+          ],
+          distractors: [
+            { word: '구슬', emoji: '🔮' },
+            { word: '늑대', emoji: '🐺' },
+            { word: '달팽이', emoji: '🐌' }
+          ]
+        },
+        2: {
+          levelName: '2단계: 심화',
+          levelClass: 'level-2',
+          matches: [
+            { word: '하루', emoji: '📅' },
+            { word: '하트', emoji: '❤️' },
+            { word: '하교', emoji: '🎒' }
+          ],
+          distractors: [
+            { word: '파도', emoji: '🌊' },
+            { word: '호두', emoji: '🌰' },
+            { word: '호수', emoji: '🏞️' },
+            { word: '해바라기', emoji: '🌻' }
+          ]
+        },
+        3: {
+          levelName: '3단계: 응용',
+          levelClass: 'level-3',
+          matches: [
+            { word: '하모니카', emoji: '🎶' },
+            { word: '지하철', emoji: '🚇' },
+            { word: '하늘색', emoji: '🩵' }
+          ],
+          distractors: [
+            { word: '허리', emoji: '🧘' },
+            { word: '파리', emoji: '🪰' },
+            { word: '학교', emoji: '🏫' },
+            { word: '해바라기', emoji: '🌻' },
+            { word: '호랑이', emoji: '🐯' }
+          ]
+        }
+      },
+      '늘': {
+        1: {
+          levelName: '1단계: 기초',
+          levelClass: 'level-1',
+          matches: [
+            { word: '하늘', emoji: '☁️' },
+            { word: '마늘', emoji: '🧄' },
+            { word: '그늘', emoji: '🌳' }
+          ],
+          distractors: [
+            { word: '호빵', emoji: '🥟' },
+            { word: '해바라기', emoji: '🌻' },
+            { word: '하마', emoji: '🦛' }
+          ]
+        },
+        2: {
+          levelName: '2단계: 심화',
+          levelClass: 'level-2',
+          matches: [
+            { word: '바늘', emoji: '🪡' },
+            { word: '비늘', emoji: '🐟' },
+            { word: '오늘', emoji: '📆' }
+          ],
+          distractors: [
+            { word: '늑대', emoji: '🐺' },
+            { word: '눈사람', emoji: '⛄' },
+            { word: '놀이공원', emoji: '🎡' },
+            { word: '구슬', emoji: '🔮' }
+          ]
+        },
+        3: {
+          levelName: '3단계: 응용',
+          levelClass: 'level-3',
+          matches: [
+            { word: '나무늘보', emoji: '🦥' },
+            { word: '하늘색', emoji: '🩵' },
+            { word: '그늘막', emoji: '⛺' }
+          ],
+          distractors: [
+            { word: '놀이터', emoji: '🛝' },
+            { word: '눈물', emoji: '💧' },
+            { word: '달팽이', emoji: '🐌' },
+            { word: '물고기', emoji: '🐠' },
+            { word: '거울', emoji: '🪞' }
+          ]
+        }
+      }
+    };
+
+    const MAX_ROUNDS = 3;
+
+    // 상태 관리 변수
+    let currentChar = '';
+    let currentRoundNum = 1;
+    let completedRounds = { '허': 0, '하': 0, '늘': 0 };
+
+    let currentRoundWords = [];
+    let currentMatchedWords = [];
+    let foundWordsCount = 0;
+    let foundSyllablesCount = 0;
+
+    // 3단계 쓰기 관련 상태
+    let activeWordIndex = 0;
+    let wordWriteCompleted = [false, false, false];
+    let hasDrawnCurrent = false;
+
+    // 캔버스 관련 변수
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const canvas = document.getElementById('traceCanvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let penColor = '#2C3E50';
+
+    // 반응형 캔버스 크기 동기화
+    function resizeCanvas() {
+      if (!canvasWrapper) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawGuide();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('step-3').classList.contains('hidden')) {
+        resizeCanvas();
+      }
+    });
+
+    // 배열 무작위 섞기
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 알림 메시지 표시
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // 음성 읽어주기
+    function speakWord(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ko-KR';
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // 단계 배지 업데이트
+    function updateBadges(step) {
+      for (let i = 0; i <= 3; i++) {
+        const badge = document.getElementById(`badge-${i}`);
+        badge.classList.remove('active', 'done');
+        if (i < step) badge.classList.add('done');
+        if (i === step) badge.classList.add('active');
+      }
+    }
+
+    // 홈으로 이동 및 별판 업데이트
+    function goHome() {
+      let totalStars = 0;
+      ['허', '하', '늘'].forEach(c => {
+        const count = completedRounds[c];
+        totalStars += count;
+
+        const cardEl = document.getElementById(`card-${c}`);
+        const badgeEl = document.getElementById(`badge-count-${c}`);
+        
+        if (count >= MAX_ROUNDS) {
+          cardEl.classList.add('mastered');
+          badgeEl.textContent = '3라운드 완료! 👑';
+          badgeEl.classList.add('completed');
+        } else {
+          cardEl.classList.remove('mastered');
+          badgeEl.textContent = `${count} / 3 라운드`;
+          if (count > 0) badgeEl.classList.add('completed');
+          else badgeEl.classList.remove('completed');
+        }
+
+        const starsEl = document.getElementById(`stars-${c}`);
+        starsEl.textContent = '⭐'.repeat(count) + '☆'.repeat(MAX_ROUNDS - count);
+      });
+
+      // 3글자 모두 3라운드 완료 시 최종 축하 배너 표시
+      if (totalStars === MAX_ROUNDS * 3) {
+        document.getElementById('grand-champion-banner').classList.remove('hidden');
+        speakWord('축하합니다! 허하늘의 모든 라운드 별 9개를 완성했어요!');
+      } else {
+        document.getElementById('grand-champion-banner').classList.add('hidden');
+      }
+
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('step-0').classList.remove('hidden');
+      updateBadges(0);
+    }
+
+    function resetAllProgress() {
+      completedRounds = { '허': 0, '하': 0, '늘': 0 };
+      goHome();
+      showToast('처음부터 다시 1라운드에 도전해보아요!');
+    }
+
+    // 글자 선택 시 현재 진행할 라운드 결정 (최대 3라운드)
+    function startCharRound(char) {
+      currentChar = char;
+      if (completedRounds[char] >= MAX_ROUNDS) {
+        // 이미 3라운드를 모두 완료한 글자를 다시 누르면 3라운드 복습으로 시작
+        currentRoundNum = MAX_ROUNDS;
+        showToast(`이미 3라운드를 모두 완료했어요! 3라운드 응용 문제를 다시 복습해볼까요?`);
+      } else {
+        currentRoundNum = completedRounds[char] + 1;
+      }
+      loadRound(char, currentRoundNum);
+    }
+
+    // 특정 라운드 로드 및 1단계 시작
+    function loadRound(char, rNum) {
+      foundWordsCount = 0;
+      const roundData = curriculumRounds[char][rNum];
+
+      speakWord(`${char} 글자 ${rNum}라운드 시작!`);
+
+      // 상단 라운드 및 난이도 배지 갱신
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`round-label-${i}`).textContent = `'${char}' 제 ${rNum} 라운드`;
+        const lvBadge = document.getElementById(`level-badge-${i}`);
+        lvBadge.textContent = roundData.levelName;
+        lvBadge.className = `level-badge ${roundData.levelClass}`;
+      }
+
+      document.getElementById('progress-label-1').textContent = `찾은 낱말: 0 / 3개`;
+      document.getElementById('target-char-1').textContent = char;
+      document.getElementById('btn-to-step2').classList.add('hidden');
+
+      const matches = roundData.matches.map(item => ({ ...item, isMatch: true }));
+      const distractors = roundData.distractors.map(item => ({ ...item, isMatch: false }));
+      
+      currentMatchedWords = matches;
+      currentRoundWords = shuffleArray([...matches, ...distractors]);
+
+      const grid = document.getElementById('word-grid');
+      grid.innerHTML = '';
+
+      currentRoundWords.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'word-card';
+        card.innerHTML = `
+          <div class="word-info">
+            <span class="word-emoji">${item.emoji}</span>
+            <span class="word-text">${item.word}</span>
+          </div>
+          <button class="tts-btn" title="소리 듣기" onclick="event.stopPropagation(); speakWord('${item.word}')">🔊</button>
+        `;
+
+        card.onclick = () => {
+          speakWord(item.word);
+          if (card.classList.contains('correct')) return;
+
+          if (item.isMatch) {
+            card.classList.add('correct');
+            foundWordsCount++;
+            document.getElementById('progress-label-1').textContent = `찾은 낱말: ${foundWordsCount} / 3개`;
+            showToast(`딩동댕! '${item.word}'에는 '${char}'이(가) 들어 있어요!`);
+            
+            if (foundWordsCount === 3) {
+              setTimeout(() => {
+                showToast(`와! '${char}'이(가) 들어간 낱말 3개를 모두 찾았어요!`);
+                document.getElementById('btn-to-step2').classList.remove('hidden');
+              }, 700);
+            }
+          } else {
+            card.classList.add('wrong');
+            showToast(`아쉬워요! '${item.word}'에는 '${char}'이(가) 없어요.`);
+            setTimeout(() => card.classList.remove('wrong'), 450);
+          }
+        };
+
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('step-1').classList.remove('hidden');
+      updateBadges(1);
+    }
+
+    // 2단계: 찾은 낱말 속에서 같은 한 음절 선택하기
+    function goToStep2() {
+      foundSyllablesCount = 0;
+
+      document.getElementById('progress-label-2').textContent = `찾은 음절: 0 / 3개`;
+      document.getElementById('target-char-2').textContent = currentChar;
+      document.getElementById('btn-to-step3').classList.add('hidden');
+
+      const list = document.getElementById('syllable-list');
+      list.innerHTML = '';
+
+      currentMatchedWords.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'syllable-row';
+
+        const left = document.createElement('div');
+        left.className = 'syllable-row-left';
+        left.innerHTML = `<span style="font-size: 2rem;">${item.emoji}</span> <span>${item.word}</span>`;
+
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'syllable-buttons';
+
+        const chars = item.word.split('');
+        chars.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'syl-btn';
+          btn.textContent = c;
+          btn.onclick = () => {
+            speakWord(c);
+            if (btn.classList.contains('found')) return;
+
+            if (c === currentChar) {
+              btn.classList.add('found');
+              foundSyllablesCount++;
+              document.getElementById('progress-label-2').textContent = `찾은 음절: ${foundSyllablesCount} / 3개`;
+              showToast(`맞았어요! '${item.word}'에서 '${c}' 음절을 찾았어요!`);
+              
+              if (foundSyllablesCount === 3) {
+                setTimeout(() => {
+                  showToast('최고예요! 이제 낱말 속에서 같은 글자만 찾아 써보아요!');
+                  document.getElementById('btn-to-step3').classList.remove('hidden');
+                }, 700);
+              }
+            } else {
+              btn.classList.add('wrong');
+              showToast(`이 글자는 '${c}'이에요. '${currentChar}'을(를) 눌러보세요!`);
+              setTimeout(() => btn.classList.remove('wrong'), 400);
+            }
+          };
+          btnGroup.appendChild(btn);
+        });
+
+        row.appendChild(left);
+        row.appendChild(btnGroup);
+        list.appendChild(row);
+      });
+
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('step-2').classList.remove('hidden');
+      updateBadges(2);
+    }
+
+    // 3단계: 단어 전체 그림자 속에서 같은 글자만 찾아 따라 쓰기
+    function goToStep3() {
+      activeWordIndex = 0;
+      wordWriteCompleted = [false, false, false];
+
+      document.getElementById('target-char-3').textContent = currentChar;
+      document.getElementById('btn-save-word-write').classList.remove('hidden');
+      document.getElementById('btn-finish-round').classList.add('hidden');
+      document.getElementById('next-round-actions').classList.add('hidden');
+
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('step-3').classList.remove('hidden');
+      updateBadges(3);
+
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        renderWritingTabs();
+        selectWordToWrite(0);
+      });
+    }
+
+    function renderWritingTabs() {
+      const tabsContainer = document.getElementById('word-tabs');
+      tabsContainer.innerHTML = '';
+
+      const doneCount = wordWriteCompleted.filter(Boolean).length;
+      document.getElementById('write-progress-label').textContent = `쓰기 완료: ${doneCount} / 3개`;
+
+      currentMatchedWords.forEach((item, idx) => {
+        const tab = document.createElement('button');
+        tab.className = 'word-tab';
+        if (idx === activeWordIndex) tab.classList.add('active');
+        if (wordWriteCompleted[idx]) tab.classList.add('done');
+
+        const checkMark = wordWriteCompleted[idx] ? '✅' : item.emoji;
+        tab.innerHTML = `<span>${checkMark}</span> <span>${item.word}</span>`;
+
+        tab.onclick = () => {
+          speakWord(item.word);
+          selectWordToWrite(idx);
+        };
+
+        tabsContainer.appendChild(tab);
+      });
+    }
+
+    function selectWordToWrite(idx) {
+      activeWordIndex = idx;
+      const item = currentMatchedWords[idx];
+      
+      document.getElementById('current-word-banner').innerHTML = `
+        <span style="font-size:2rem;">${item.emoji}</span>
+        <span>그림자 낱말에서 <strong style="color:#D35400;">'${currentChar}'</strong> 글자만 찾아 따라 쓰세요!</span>
+        <button class="tts-btn" onclick="speakWord('${item.word}')">🔊</button>
+      `;
+
+      renderWritingTabs();
+      clearCanvas();
+    }
+
+    function saveCurrentWordWriting() {
+      if (!hasDrawnCurrent) {
+        showToast(`먼저 그림자 낱말에서 '${currentChar}' 글자를 찾아 따라 써주세요!`);
+        return;
+      }
+
+      wordWriteCompleted[activeWordIndex] = true;
+      const currentWord = currentMatchedWords[activeWordIndex].word;
+      speakWord(`${currentWord}에서 ${currentChar} 글자를 잘 찾아 썼어요!`);
+      showToast(`✨ '${currentWord}' 속 '${currentChar}' 쓰기 완료!`);
+
+      renderWritingTabs();
+
+      const nextUnfinished = wordWriteCompleted.findIndex(done => !done);
+      if (nextUnfinished !== -1) {
+        setTimeout(() => {
+          selectWordToWrite(nextUnfinished);
+        }, 700);
+      } else {
+        document.getElementById('btn-save-word-write').classList.add('hidden');
+        document.getElementById('btn-finish-round').classList.remove('hidden');
+        showToast('🎉 3개 낱말의 같은 글자를 모두 찾아 썼어요! 완료 버튼을 눌러주세요!');
+      }
+    }
+
+    // 라운드 최종 완료 (최대 3라운드까지 진행)
+    function finishRound() {
+      if (completedRounds[currentChar] < currentRoundNum) {
+        completedRounds[currentChar] = currentRoundNum;
+      }
+
+      const btnNext = document.getElementById('btn-next-round');
+      if (currentRoundNum < MAX_ROUNDS) {
+        speakWord(`와! ${currentChar} 글자 ${currentRoundNum}라운드를 완료해서 칭찬 별을 받았어요!`);
+        showToast(`🏆 '${currentChar}' 제 ${currentRoundNum} 라운드 완료! 다음 단계에 도전해보세요!`);
+        btnNext.classList.remove('hidden');
+        btnNext.textContent = `🔥 제 ${currentRoundNum + 1} 라운드 도전하기 ➡️`;
+      } else {
+        speakWord(`대단해요! ${currentChar} 글자의 마지막 3라운드까지 모두 마스터했어요!`);
+        showToast(`👑 최고예요! '${currentChar}' 글자 3라운드를 모두 정복했어요!`);
+        btnNext.classList.add('hidden');
+      }
+
+      document.getElementById('btn-finish-round').classList.add('hidden');
+      document.getElementById('next-round-actions').classList.remove('hidden');
+    }
+
+    function startNextRoundSameChar() {
+      if (currentRoundNum < MAX_ROUNDS) {
+        currentRoundNum++;
+        loadRound(currentChar, currentRoundNum);
+      } else {
+        goHome();
+      }
+    }
+
+    // 캔버스 배경 가이드: 라운드가 올라갈수록 그림자가 조금 더 연해지도록 난이도 반영
+    function drawGuide() {
+      if (!currentMatchedWords[activeWordIndex]) return;
+      
+      const word = currentMatchedWords[activeWordIndex].word;
+      const chars = word.split('');
+      const len = chars.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const slotWidth = canvas.width / len;
+      const fontSize = Math.min(slotWidth * 0.72, canvas.height * 0.65);
+
+      // 1라운드: 선명한 그림자, 2라운드: 보통 그림자, 3라운드: 연한 그림자
+      const shadowColors = { 1: '#D5DBDB', 2: '#E5E8E8', 3: '#EEF1F2' };
+      const shadowColor = shadowColors[currentRoundNum] || '#E0E4E5';
+
+      chars.forEach((ch, idx) => {
+        const startX = idx * slotWidth;
+        const centerX = startX + slotWidth / 2;
+        const centerY = canvas.height / 2;
+
+        if (idx > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#D5DBDB';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(startX, 12);
+          ctx.lineTo(startX, canvas.height - 12);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.strokeStyle = '#EAECEE';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(centerX, 16);
+        ctx.lineTo(centerX, canvas.height - 16);
+        ctx.moveTo(startX + 12, centerY);
+        ctx.lineTo(startX + slotWidth - 12, centerY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = `${fontSize}px "Jua", sans-serif`;
+        ctx.fillStyle = shadowColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch, centerX, centerY + fontSize * 0.05);
+        ctx.restore();
+      });
+    }
+
+    function clearCanvas() {
+      hasDrawnCurrent = false;
+      drawGuide();
+    }
+
+    function setPenColor(color, element) {
+      penColor = color;
+      document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('active'));
+      element.classList.add('active');
+    }
+
+    // 마우스 및 터치 그리기 이벤트
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      hasDrawnCurrent = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = penColor;
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      isDrawing = false;
+      ctx.closePath();
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+  </script>
+</body>
+</html>
